@@ -409,8 +409,33 @@ Next to bedrocktool (the folder it's started from):
 You need Go (the version in [go.mod](go.mod)).
 
 ```bash
+./compat/prepare.sh
 go build ./cmd/bedrocktool
 ```
+
+The preparation script applies pinned Bedrock 26.70 (protocol 2259) updates to
+the Dragonfly and Gophertunnel submodules. Run it again after resetting the
+submodules. It leaves local changes in both directories and checks for an
+already prepared checkout before applying patches.
+
+### macOS proxy with Minecraft for Windows
+
+On an Apple Silicon or Intel Mac, build from the repository root after the
+preparation step above. Run these commands in Terminal, replacing 12345678
+with your Realm ID.
+
+```bash
+go build -o bedrocktool-mac ./cmd/bedrocktool
+./bedrocktool-mac list-realms
+./bedrocktool-mac worlds -address "realm:12345678" -generator normal -capture -image
+```
+
+On a trusted LAN, allow incoming connections on the Mac. In Minecraft for
+Windows (Bedrock), use **Servers → Add Server** with the Mac's LAN address
+(from System Settings → Network) and port `19132`. Connect to this entry
+while the proxy is listening. The Realm account must have permission to join.
+Visit the areas you want to save, disconnect and wait for the save to finish.
+Use `go build -tags gui -o bedrocktool-gui ./cmd/bedrocktool` for the GUI.
 
 Pack decryption is added with the `packs` build tag; its code is in a
 git-crypt encrypted part of the repository, so that tag only builds for those

@@ -21,7 +21,7 @@ jobs:
       - name: Setup Golang with cache
         uses: magnetikonline/action-golang-cache@v3
         with:
-          go-version: ~1.25
+          go-version: ~1.26
 
       - uses: actions/checkout@v3
         with:
@@ -40,6 +40,9 @@ jobs:
           rm ../bedrock-repo-key.key
         env:
           REPO_KEY: ${{ secrets.REPO_KEY }}
+
+      - name: Prepare Bedrock dependencies
+        run: ./compat/prepare.sh
 
       - name: dependencies
         run: |

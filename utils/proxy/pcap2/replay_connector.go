@@ -11,6 +11,7 @@ import (
 
 	"github.com/bedrock-tool/bedrocktool/utils/proxy/resourcepacks"
 	"github.com/sandertv/gophertunnel/minecraft"
+	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/login"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 	"github.com/sandertv/gophertunnel/minecraft/resource"
@@ -92,9 +93,23 @@ func (r *ReplayConnector) handleLoginSequence(pk packet.Packet) (bool, bool, err
 		if r.resourcePackHandler != nil {
 			return false, true, r.resourcePackHandler.OnResourcePackStack(pk)
 		}
+	case *packet.VoxelShapes:
+		r.gameData.VoxelShapes = protocol.VoxelShapes(*pk)
+		// StartGame forwards these definitions to a replay client.
+		return false, true, nil
 	case *packet.StartGame:
+		var managedChat bool
+		if info, ok := pk.ServerJoinInformation.Value(); ok {
+			if chat, ok := info.ManagedChatJoinInfo.Value(); ok {
+				managedChat = chat.Enabled
+			}
+		}
 		r.SetGameData(minecraft.GameData{
 			WorldName:                    pk.WorldName,
+			LevelID:                      pk.LevelID,
+			ManagedChatEnabled:           managedChat,
+			PlatformBroadcastMode:        pk.PlatformBroadcastMode,
+			VoxelShapes:                  r.gameData.VoxelShapes,
 			WorldSeed:                    pk.WorldSeed,
 			Difficulty:                   pk.Difficulty,
 			EntityUniqueID:               pk.EntityUniqueID,
